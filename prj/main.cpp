@@ -201,6 +201,11 @@ void test(std::string url){
 
     // --------
     
+    std::string teems = "";
+    for (const auto& tr : chapterData.translate_teems){
+        teems += tr + "; ";
+    }
+
     std::cout <<
         "\n========== TEST Chapter Data ===========\n"
         "Chapter name: " << chapterData.name << "\n"
@@ -208,10 +213,14 @@ void test(std::string url){
         "Chapter num: " << chapterData.chapter << "\n"
         "Branch_id: " << chapterData.branch_id << "\n"
         "Create at: " << chapterData.created_at << "\n"
+        "Translate teems: " << teems << "\n"
         "Content:\n" << convert_vector_docBlock_to_text(chapterData.raw_content)
     << std::endl;
 
+
 }
+
+
 
 int main(){
 
