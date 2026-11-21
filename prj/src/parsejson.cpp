@@ -303,10 +303,12 @@ ChapterData prc_one_chapters_from_json(json json_chapter_info){
         std::vector<DocBlock> raw_content;          ///< Suda budet pomeshtsa soderjimoye chapter in raw format
     };
     */
-
+    
     chapterDat.branch_id = std::to_string(j.at("branch_id").get<int>());
-    chapterDat.created_at = j.at("created_at").get<std::string>();
-    chapterDat.name = j.at("name").get<std::string>();
+    chapterDat.volume = std::stoi(j.at("volume").get<std::string>());   ///< Tom number
+    chapterDat.chapter = std::stoi(j.at("number").get<std::string>());  ///< Chapter number
+    chapterDat.created_at = j.at("created_at").get<std::string>();      ///< Created date
+    chapterDat.name = j.at("name").get<std::string>();                  ///< Chapter name
 
     // Парсит именно список массивов [{...}]
     chapterDat.raw_content = j.at("content").at("content").get<std::vector<DocBlock>>();
