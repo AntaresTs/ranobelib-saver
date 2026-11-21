@@ -124,7 +124,7 @@ json cash_prc(const std::string& fname, const json& load_data = json{}) {
 
 /// @breif Получение сырых данных
 std::vector<json> get_data(cpr::Session* session, ModBookInfo* bookDescr){
-    int chapter_num = 60;
+    int chapter_num = 59;
     int volume_num = 1;
 
     std::string cash_titl_info_fname = "title_info_cach_fname.json";
@@ -162,7 +162,8 @@ std::vector<json> get_data(cpr::Session* session, ModBookInfo* bookDescr){
 
 void test(std::string url){
 
-    ModBookInfo bookDescr {.slug_url=get_slug_url_from_url(url)};
+    ModBookInfo bookDescr;
+    bookDescr.slug_url=get_slug_url_from_url(url);
 
     cpr::Session session;
 
