@@ -1,4 +1,5 @@
 #include <iostream>
+#include <stdexcept>
 #include <nlohmann/json.hpp>
 #include <cpr/cpr.h>            //Как раз для http запросов
 #include <format>
@@ -142,7 +143,7 @@ json get_cookie_token_from_a_file(const fs::path& path_to_file_with_token){
             file << temp_dat.dump(4);
 
         } else {
-            throw std::exception("Could not open file for writing")
+            throw std::runtime_error("Could not open file for writing");
         }
         file.close();
     }
@@ -232,7 +233,7 @@ int main(){
     fs::path tmp_dir = "tmp";
     json tokens = get_cookie_token_from_a_file("tmp/cookiToken.json");
     
-    if(tokenJson.is_empty()){
+    if(tokens.empty()){
         return 1;
     }
 
