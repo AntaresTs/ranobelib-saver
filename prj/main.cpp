@@ -42,29 +42,6 @@ int parserInit(cpr::Session& session, const std::string& mangalib_session = "", 
     return 1;
 }
 
-
-#if 0
- /// @breif Функция для сохранения Cooki
- void saveCookies(const cpr::Cookies& cookies, const std::string& filename) {
-     json j = json::object();
- 
-     for(const auto& [name, value] : cookies) {
-         j[name] = value;
-     }
- 
-     std::ofstream file(filename);
-     if(!file.is_open()){
-         std::cerr << "Не удалось открыть файл для записи: " << filename << std::endl;
-         return;
-     }
- 
-     file << j.dump(2);
-     std::cout << "Save Cookie in file: " << filename << std::endl;
- }
-
-void loadCookies() { }
-#endif
-
 /// std::this_thread::sleep_for(std::chrono::seconds(2)); //Сделать задержку на 2 секунды
 
 std::string get_slug_url_from_url(std::string url);
@@ -122,7 +99,9 @@ json cash_prc(const std::string& fname, const json& load_data = json{}) {
 
 /// TODO: Реализовать динамическую задержку!
 
-/// @breif Получение сырых данных
+/*
+ * @breif Получение сырых данных
+ */
 std::vector<json> get_data(cpr::Session* session, ModBookInfo* bookDescr){
     int chapter_num = 59;
     int volume_num = 1;
@@ -148,26 +127,53 @@ std::vector<json> get_data(cpr::Session* session, ModBookInfo* bookDescr){
     return outd;
 }
 
+json get_cookie_token_from_a_file(const fs::path& path_to_file_with_token){
 
-//struct ChapterData {
-//    int volume;
-//    int chapter;
-//    int branch_id;
-//    std::string translate_teem;
-//};
+    /// If file not exist to create
+# if 1
+    if(!fs::is_regular_file(path_to_file_with_token)){
+        json temp_dat = {
+            {"mangalib_session", ""},
+            {"XSRF-TOKEN", ""}
+        };
 
-//struct ModBookInfo : LibBook {
-//    std::string slug_url;
-//}; 
+        std::ofstream file(path_to_file_with_token);
+        if(file.is_open()){
+            file << temp_dat.dump(4);
 
-void test(std::string url){
+        } else {
+            throw std::exception("Could not open file for writing")
+        }
+        file.close();
+    }
+# endif
+    
+    std::ifstream file(path_to_file_with_token);
+    if (!file.is_open()){
+        std::cerr << "Could not open file with cooki token" << std::endl;
+        return json{};
+    }
+
+    try {
+        json data = json::parse(file);
+        return data;
+    } catch (const json::parse_error& e) {
+        std::cerr << "JSON parse error: " << e.what() << std::endl;
+        return json{};
+    }
+}
+
+/*
+ * @brief Debbuging function
+ */
+void test(std::string url, const json& tokens){
 
     ModBookInfo bookDescr;
     bookDescr.slug_url=get_slug_url_from_url(url);
 
     cpr::Session session;
 
-    parserInit(session);
+    parserInit(session, tokens["mangalib_session"], tokens["XSRF-TOKEN"]);
 
     // ===== тестирование дескриптора
     std::vector<json> test_data = get_data(&session, &bookDescr);
@@ -216,8 +222,6 @@ void test(std::string url){
         "Translate teems: " << teems << "\n"
         "Content:\n" << convert_vector_docBlock_to_text(chapterData.raw_content)
     << std::endl;
-
-
 }
 
 
@@ -226,8 +230,15 @@ int main(){
 
     std::string url = "https://ranobelib.me/ru/book/203736--seoul-object-story";
     fs::path tmp_dir = "tmp";
+    json tokens = get_cookie_token_from_a_file("tmp/cookiToken.json");
+    
+    if(tokenJson.is_empty()){
+        return 1;
+    }
 
-    test(url);
+    std::cout << tokens["mangalib_session"] << "\n" << tokens["XSRF-TOKEN"] << std::endl;
+
+    //test(url, tokens);
 
     // =====
     return 0;
@@ -246,33 +257,3 @@ std::string get_slug_url_from_url(std::string url){
         return "";
     }
 }
-
-
-
-// =================== JSON
-
-
-/**
- [summary][content][0...][type | content]
-         "summary": {
-            "content": [
-                {
-                    "content": [
-                        {
-                            "text": "Человечество",
-                            "type": "text"
-                        }
-                    ],
-                    "type": "paragraph"
-                },
-                {
-                    "content": [
-                        {
-                            "text": "Эта история о реинкарнации в Объект и жизнь без забот в Сеуле такого мира.",
-                            "type": "text"
-                        }
-                    ],
-                    "type": "paragraph"
-                }
-            ]
-*/ 
