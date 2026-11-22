@@ -291,7 +291,7 @@ ChapterData prc_one_chapters_from_json(json json_chapter_info){
     ChapterData chapterDat;
 
     json j = json_chapter_info.at("data");
-    
+
     chapterDat.branch_id = std::to_string(j.at("branch_id").get<int>());
     chapterDat.volume = std::stoi(j.at("volume").get<std::string>());   ///< Tom number
     chapterDat.chapter = std::stoi(j.at("number").get<std::string>());  ///< Chapter number
@@ -307,4 +307,24 @@ ChapterData prc_one_chapters_from_json(json json_chapter_info){
 
     std::cout << "LOG: Create chapter data struct complite" << std::endl;
     return chapterDat;
+}
+
+/*
+ * @brief Функция принимает вектор состоящий из json с данными о всех главах, и парсит его, создавая массив структур.
+ * Один из вариантов реализации.
+ */
+std::vector<ChapterData> pars_list_with_chapters(const std::vector<json>& chapters_list){
+    if(chapters_list.empty()){
+        throw std::invalid_argument("Chapters_list is empty");
+    }
+
+    std::vector<ChapterData> out_data;
+
+    for(const json& chapter_data : chapters_list){
+        if(!chapter_data.empty()){
+            out_data.push_back(prc_one_chapters_from_json(chapter_data));
+        }
+    }
+
+    return out_data;
 }
