@@ -237,20 +237,26 @@ void test(std::string url, const json& tokens) {
 }
 
 int main() {
-    std::string url = "https://ranobelib.me/ru/book/203736--seoul-object-story";
-    fs::path tmp_dir = "tmp";
-    json tokens = get_cookie_token_from_a_file("tmp/cookiToken.json");
+    try{
 
-    if (tokens.empty()) {
-        return 1;
+//        std::string url = "https://ranobelib.me/ru/book/203736--seoul-object-story";
+//        fs::path tmp_dir = "tmp";
+        json tokens = get_cookie_token_from_a_file("tmp/cookiToken.json");
+        if (tokens.empty()) {
+            return 1;
+        }
+
+        std::cout << tokens["mangalib_session"] << "\n" << tokens["XSRF-TOKEN"] << std::endl;
+
+        // test(url, tokens);
+
+        // =====
+        return 0;
+
+    } catch (const std::exception& e) {
+        std::cerr << "Error: " << e.what() << "\n";
     }
 
-    std::cout << tokens["mangalib_session"] << "\n" << tokens["XSRF-TOKEN"] << std::endl;
-
-    // test(url, tokens);
-
-    // =====
-    return 0;
 }
 
 /// @breif Get slug url fron url string
