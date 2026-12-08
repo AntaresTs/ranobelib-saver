@@ -1,8 +1,9 @@
 #pragma once
 
-#include <vector>
 #include <nlohmann/json.hpp>
-#include "lib/StorageStructures.hpp"     // Структура для descriptor
+#include <vector>
+
+#include "lib/StorageStructures.hpp"  // Структура для descriptor
 
 using json = nlohmann::json;
 
@@ -19,8 +20,8 @@ using json = nlohmann::json;
  * можно добавить поле `url`/`path` и т.п.
  */
 struct DocBlock {
-    std::string type;       ///< Тип блока: "paragraph", "horizontalRule", ...
-    std::string text;       ///< Склеенный текст (для paragraph); для hr — "---".
+    std::string type;  ///< Тип блока: "paragraph", "horizontalRule", ...
+    std::string text;  ///< Склеенный текст (для paragraph); для hr — "---".
     std::string image_url;
 };
 
@@ -34,7 +35,7 @@ struct ChapterData {
     std::string branch_id;
     std::string created_at;
     std::vector<std::string> translate_teems;
-    std::vector<DocBlock> raw_content;          ///< Suda budet pomeshtsa soderjimoye chapter in raw format
+    std::vector<DocBlock> raw_content;  ///< Suda budet pomeshtsa soderjimoye chapter in raw format
 };
 
 /**
@@ -43,7 +44,7 @@ struct ChapterData {
 struct ModBookInfo : LibBook {
     std::string slug_url;
     std::vector<ChapterData> chapters;
-}; 
+};
 
 // TODO: Test function
 std::string convert_vector_docBlock_to_text(const std::vector<DocBlock>& raw_content);
@@ -53,5 +54,3 @@ ChapterData prc_one_chapters_from_json(json json_chapter_info);
 
 /// @brief распарсинг json. Запись в структуру информации о книге
 void prc_bookInfo_from_json(const json& json_title_info, ModBookInfo* bookDescriptor);
-
-
